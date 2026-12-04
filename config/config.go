@@ -124,6 +124,43 @@ func GetCwcloudAPIKey() string {
 	return GetConfigValue("cwcloud_api_key", "")
 }
 
+// litellm-oidc-pkjwt: an AI gateway (e.g. LiteLLM) reached with an OIDC access
+// token (client credentials + private_key_jwt). The credentials key
+// (CWC_LITELLM_OIDC_PKJWT_CREDENTIALS_B64) holds a base64 PKCS#12 bundle or a
+// credentials JSON (raw or base64), auto-detected; the standard is openai or
+// anthropic.
+func GetLiteLLMOIDCStandard() string {
+	return GetConfigValue("litellm_oidc_pkjwt_standard", "openai")
+}
+
+func GetLiteLLMOIDCBaseURL() string {
+	return GetConfigValue("litellm_oidc_pkjwt_base_url", "")
+}
+
+func GetLiteLLMOIDCTokenURL() string {
+	return GetConfigValue("litellm_oidc_pkjwt_token_url", "")
+}
+
+func GetLiteLLMOIDCCredentialsB64() string {
+	return GetConfigValue("litellm_oidc_pkjwt_credentials_b64", "")
+}
+
+func GetLiteLLMOIDCClientID() string {
+	return GetConfigValue("litellm_oidc_pkjwt_client_id", "")
+}
+
+func GetLiteLLMOIDCKeyID() string {
+	return GetConfigValue("litellm_oidc_pkjwt_key_id", "")
+}
+
+func GetLiteLLMOIDCP12Password() string {
+	return GetConfigValue("litellm_oidc_pkjwt_p12_password", "")
+}
+
+func GetLiteLLMOIDCScopes() string {
+	return GetConfigValue("litellm_oidc_pkjwt_scopes", "")
+}
+
 func GetDefaultAiProvider() string {
 	return GetConfigValue("default_ai_provider", "openai")
 }
