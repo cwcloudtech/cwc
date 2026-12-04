@@ -5,6 +5,8 @@ import (
 	"cwc/cmd/ai/adapter/delete"
 	"cwc/cmd/ai/adapter/ls"
 	"cwc/cmd/ai/adapter/update"
+	"cwc/cmd/ai/sharing"
+	"cwc/cwai"
 
 	"github.com/spf13/cobra"
 )
@@ -24,4 +26,21 @@ func init() {
 	AdapterCmd.AddCommand(create.CreateCmd)
 	AdapterCmd.AddCommand(update.UpdateCmd)
 	AdapterCmd.AddCommand(delete.DeleteCmd)
+	AdapterCmd.AddCommand(sharedCmd())
+	AdapterCmd.AddCommand(sharing.Commands("/ai/adapters", "adapter", "adapters")...)
+}
+
+// sharedCmd lists the external adapters other users shared with you.
+func sharedCmd() *cobra.Command {
+	var pretty bool
+	cmd := &cobra.Command{
+		Use:   "shared",
+		Short: "List the external adapters shared with you",
+		Run: func(cmd *cobra.Command, args []string) {
+			resp := cwai.MustCall("GET", "/ai/adapters/shared", nil)
+			cwai.PrintList(cwai.Items(resp, "results"), cwai.Cols("ID:id", "Name:name", "URL:url", "Owner ID:user_id", "Public:is_public"), pretty, "No adapters shared with you")
+		},
+	}
+	cmd.Flags().BoolVarP(&pretty, "pretty", "p", false, "Pretty print the output (optional)")
+	return cmd
 }

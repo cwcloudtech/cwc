@@ -3,8 +3,13 @@ package ai
 import (
 	"cwc/cmd/ai/adapter"
 	"cwc/cmd/ai/agent"
+	"cwc/cmd/ai/budget"
+	"cwc/cmd/ai/download"
 	"cwc/cmd/ai/mcp"
+	"cwc/cmd/ai/mcpserver"
 	"cwc/cmd/ai/prompt"
+	"cwc/cmd/ai/subscription"
+	"cwc/cmd/ai/usage"
 	"cwc/cmd/ai/web_agent"
 
 	"github.com/spf13/cobra"
@@ -26,4 +31,9 @@ func init() {
 	AiCmd.AddCommand(mcp.McpCmd)
 	AiCmd.AddCommand(prompt.PromptCmd)
 	AiCmd.AddCommand(web_agent.WebAgentCmd)
+	AiCmd.AddCommand(mcpserver.NewCmd("/ai/mcp-servers", false))
+	AiCmd.AddCommand(subscription.NewUserCmd())
+	AiCmd.AddCommand(budget.BudgetCmd)
+	AiCmd.AddCommand(usage.NewUserCmd())
+	AiCmd.AddCommand(download.DownloadCmd)
 }

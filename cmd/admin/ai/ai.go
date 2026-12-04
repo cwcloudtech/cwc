@@ -2,6 +2,9 @@ package ai
 
 import (
 	"cwc/cmd/admin/ai/adapter"
+	"cwc/cmd/ai/mcpserver"
+	"cwc/cmd/ai/subscription"
+	"cwc/cmd/ai/usage"
 
 	"github.com/spf13/cobra"
 )
@@ -18,4 +21,8 @@ var AiCmd = &cobra.Command{
 func init() {
 	AiCmd.DisableFlagsInUseLine = true
 	AiCmd.AddCommand(adapter.AdapterCmd)
+	AiCmd.AddCommand(mcpserver.NewCmd("/admin/ai/mcp-servers", true))
+	AiCmd.AddCommand(subscription.NewAdminCmd())
+	AiCmd.AddCommand(subscription.NewProviderCmd())
+	AiCmd.AddCommand(usage.NewAdminCmd())
 }

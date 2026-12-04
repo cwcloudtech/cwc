@@ -5,6 +5,7 @@ import (
 	"cwc/cmd/admin/ai/adapter/delete"
 	"cwc/cmd/admin/ai/adapter/ls"
 	"cwc/cmd/admin/ai/adapter/update"
+	"cwc/cmd/ai/sharing"
 
 	"github.com/spf13/cobra"
 )
@@ -24,4 +25,5 @@ func init() {
 	AdapterCmd.AddCommand(create.CreateCmd)
 	AdapterCmd.AddCommand(update.UpdateCmd)
 	AdapterCmd.AddCommand(delete.DeleteCmd)
+	AdapterCmd.AddCommand(sharing.Commands("/admin/ai/adapters", "adapter", "adapters")...)
 }
