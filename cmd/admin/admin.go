@@ -2,6 +2,7 @@ package admin
 
 import (
 	"cwc/cmd/admin/ai"
+	"cwc/cmd/admin/audit"
 	"cwc/cmd/admin/bucket"
 	"cwc/cmd/admin/contactform"
 	"cwc/cmd/admin/dns_records"
@@ -10,6 +11,7 @@ import (
 	"cwc/cmd/admin/faas"
 	"cwc/cmd/admin/instance"
 	"cwc/cmd/admin/iot"
+	"cwc/cmd/admin/ip"
 	"cwc/cmd/admin/kubernetes"
 	"cwc/cmd/admin/monitor"
 	"cwc/cmd/admin/project"
@@ -47,4 +49,6 @@ func init() {
 	AdminCmd.AddCommand(contactform.ContactFormCmd)
 	AdminCmd.AddCommand(storage.StorageCmd)
 	AdminCmd.AddCommand(ai.AiCmd)
+	AdminCmd.AddCommand(ip.IpCmd)
+	AdminCmd.AddCommand(audit.AuditCmd)
 }
