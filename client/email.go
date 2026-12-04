@@ -10,9 +10,9 @@ func (c *Client) SendEmail(from string, to string, bcc string, subject string, c
 	buf := bytes.Buffer{}
 
 	email := Email{
-		To:      to,
-		Subject: subject,
-		Content: "<p>"+content+"</p>",
+		To:        to,
+		Subject:   subject,
+		Content:   "<p>" + content + "</p>",
 		Templated: false,
 	}
 

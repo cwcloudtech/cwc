@@ -1,8 +1,8 @@
 package mcp
 
 import (
-	_ "embed"
 	"cwc/utils"
+	_ "embed"
 	"fmt"
 	"os"
 	"os/exec"

@@ -2,10 +2,10 @@ package test
 
 import (
 	"bytes"
-	"encoding/json"
 	"cwc/utils"
-	"testing"
+	"encoding/json"
 	"fmt"
+	"testing"
 )
 
 type TestStruct struct {
@@ -124,13 +124,13 @@ func TestStringInSlice(t *testing.T) {
 }
 
 func TestJsonPrettyPrint(t *testing.T) {
-    input := `{"name":"test","value":123}`
-    var expectedFormatted bytes.Buffer
-    json.Indent(&expectedFormatted, []byte(input), "", "\t")
+	input := `{"name":"test","value":123}`
+	var expectedFormatted bytes.Buffer
+	json.Indent(&expectedFormatted, []byte(input), "", "\t")
 
-    if got := utils.JsonPrettyPrint(input); got != expectedFormatted.String() {
-        t.Errorf("JsonPrettyPrint() formatting mismatch:\ngot:\n%s\nwant:\n%s", got, expectedFormatted.String())
-    }
+	if got := utils.JsonPrettyPrint(input); got != expectedFormatted.String() {
+		t.Errorf("JsonPrettyPrint() formatting mismatch:\ngot:\n%s\nwant:\n%s", got, expectedFormatted.String())
+	}
 }
 
 func TestShortName(t *testing.T) {

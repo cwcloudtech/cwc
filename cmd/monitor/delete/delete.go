@@ -12,7 +12,7 @@ var (
 )
 
 var DeleteCmd = &cobra.Command{
-	Use:  "delete",
+	Use:   "delete",
 	Short: "Delete a particular monitor",
 	Long: `This command lets you delete a particular monitor.
 To use this command you have to provide the monitor ID that you want to delete.`,

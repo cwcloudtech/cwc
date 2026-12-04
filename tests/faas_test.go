@@ -1,57 +1,57 @@
 package test
 
 import (
-    "cwc/handlers/user"
-    "cwc/client"
-    "testing"
+	"cwc/client"
+	"cwc/handlers/user"
+	"testing"
 )
 
 func TestHandleGetTriggerKinds(t *testing.T) {
-    mockTriggerKinds := client.TriggerKindsResponse{
-        TriggerKinds: []string{"kind-1", "kind-2", "kind-3"},
-    }
-    pretty := true
-    user.HandleGetTriggerKinds(&mockTriggerKinds, &pretty)
+	mockTriggerKinds := client.TriggerKindsResponse{
+		TriggerKinds: []string{"kind-1", "kind-2", "kind-3"},
+	}
+	pretty := true
+	user.HandleGetTriggerKinds(&mockTriggerKinds, &pretty)
 }
 
 func TestHandleGetTriggers(t *testing.T) {
-    mockTriggers := []client.Trigger{
-        {
-            Id: "test",
-            Content: client.TriggerContent{
-                Function_id: "147",
-                Name:        "cwc_test",
-                Cron_expr:   "test_cron",
-            },
-        },
-    }
-    pretty := true
-    user.HandleGetTriggers(&mockTriggers, &pretty)
+	mockTriggers := []client.Trigger{
+		{
+			Id: "test",
+			Content: client.TriggerContent{
+				Function_id: "147",
+				Name:        "cwc_test",
+				Cron_expr:   "test_cron",
+			},
+		},
+	}
+	pretty := true
+	user.HandleGetTriggers(&mockTriggers, &pretty)
 }
 
 func TestHandleGetTrigger(t *testing.T) {
-    mockTrigger := client.Trigger{
-        Id: "test",
-        Content: client.TriggerContent{
-            Function_id: "879",
-            Name:        "cwc_test",
-            Cron_expr:   "test_cron",
-            Args:        []client.Argument{},
-        },
-    }
-    pretty := true
-    user.HandleGetTrigger(&mockTrigger, &pretty)
+	mockTrigger := client.Trigger{
+		Id: "test",
+		Content: client.TriggerContent{
+			Function_id: "879",
+			Name:        "cwc_test",
+			Cron_expr:   "test_cron",
+			Args:        []client.Argument{},
+		},
+	}
+	pretty := true
+	user.HandleGetTrigger(&mockTrigger, &pretty)
 }
 
 func TestHandleGetLanguages(t *testing.T) {
-    mockLanguage := client.LanguagesResponse{
-        Languages: []string{
-        "pyhton",
-        "go",
-        "code"},
-    }
-    pretty := true
-    user.HandleGetLanguages(&mockLanguage, &pretty)
+	mockLanguage := client.LanguagesResponse{
+		Languages: []string{
+			"pyhton",
+			"go",
+			"code"},
+	}
+	pretty := true
+	user.HandleGetLanguages(&mockLanguage, &pretty)
 }
 
 func TestHandleGetFunctions(t *testing.T) {
@@ -60,9 +60,9 @@ func TestHandleGetFunctions(t *testing.T) {
 			Id:        "1",
 			Owner_id:  1,
 			Is_public: true,
-			Content:   client.FunctionContent{
-				Name:      "function-1",
-				Language:  "language-1",
+			Content: client.FunctionContent{
+				Name:     "function-1",
+				Language: "language-1",
 			},
 			Created_at: "created_at-1",
 			Updated_at: "updated_at-1",
@@ -71,9 +71,9 @@ func TestHandleGetFunctions(t *testing.T) {
 			Id:        "2",
 			Owner_id:  2,
 			Is_public: false,
-			Content:   client.FunctionContent{
-				Name:      "function-2",
-				Language:  "language-2",
+			Content: client.FunctionContent{
+				Name:     "function-2",
+				Language: "language-2",
 			},
 			Created_at: "created_at-2",
 			Updated_at: "updated_at-2",
@@ -82,15 +82,15 @@ func TestHandleGetFunctions(t *testing.T) {
 			Id:        "3",
 			Owner_id:  3,
 			Is_public: true,
-			Content:   client.FunctionContent{
-				Name:      "function-3",
-				Language:  "language-3",
+			Content: client.FunctionContent{
+				Name:     "function-3",
+				Language: "language-3",
 			},
 			Created_at: "created_at-3",
 			Updated_at: "updated_at-3",
 		},
 	}
-	
+
 	pretty := true
 	user.HandleGetFunctions(&mockFunctions, &pretty)
 }
@@ -100,9 +100,9 @@ func TestHandleGetFunction(t *testing.T) {
 		Id:        "1",
 		Owner_id:  1,
 		Is_public: true,
-		Content:   client.FunctionContent{
-			Name:      "function-1",
-			Language:  "language-1",
+		Content: client.FunctionContent{
+			Name:     "function-1",
+			Language: "language-1",
 		},
 		Created_at: "created_at-1",
 		Updated_at: "updated_at-1",
@@ -111,20 +111,20 @@ func TestHandleGetFunction(t *testing.T) {
 	user.HandleGetFunction(mockFunction, &pretty)
 }
 
-func TestHandleAddFunction(t *testing.T){
+func TestHandleAddFunction(t *testing.T) {
 	mockFunction := &client.Function{
 		Id:        "1",
 		Owner_id:  1,
 		Is_public: true,
-		Content:   client.FunctionContent{
-			Name:      "function-1",
-			Language:  "python",
+		Content: client.FunctionContent{
+			Name:     "function-1",
+			Language: "python",
 		},
 		Created_at: "created_at-1",
 		Updated_at: "updated_at-1",
 	}
 	pretty := true
-	user.HandleAddFunction(mockFunction, &pretty)  
+	user.HandleAddFunction(mockFunction, &pretty)
 }
 
 func TestHandleGetInvocations(t *testing.T) {

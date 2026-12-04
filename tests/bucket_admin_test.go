@@ -7,7 +7,7 @@ import (
 )
 
 func TestAdminGetBuckets(t *testing.T) {
-	mockBuckets := []adminEntity.Bucket {
+	mockBuckets := []adminEntity.Bucket{
 		{
 			Id:        1,
 			Name:      "bucket-1",

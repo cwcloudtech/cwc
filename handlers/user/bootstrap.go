@@ -2,9 +2,9 @@ package user
 
 import (
 	"crypto/rand"
-	"encoding/base64"
 	"cwc/config"
 	"cwc/env"
+	"encoding/base64"
 	"fmt"
 	"log"
 	"os"

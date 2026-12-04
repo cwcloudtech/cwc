@@ -54,8 +54,8 @@ func displayDnsRecordsAsTable(dnsRecords []admin.DnsRecord) {
 				record.Id,
 				record.Zone,
 				record.Record,
-				fmt.Sprintf("%d", record.Ttl), 
-				record.Type, 
+				fmt.Sprintf("%d", record.Ttl),
+				record.Type,
 				record.Data,
 			})
 		}

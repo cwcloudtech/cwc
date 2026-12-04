@@ -23,8 +23,8 @@ func TestAdminHandleGetRegistry(t *testing.T) {
 	admin.HandleGetRegistry(mockRegistry, &pretty)
 }
 
-func TestGetRegistries(t *testing.T){
-	mockRegistries := []adminEntity.Registry {
+func TestGetRegistries(t *testing.T) {
+	mockRegistries := []adminEntity.Registry{
 		{
 			Id:        1,
 			Name:      "registry-1",

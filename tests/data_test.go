@@ -6,12 +6,12 @@ import (
 	"testing"
 )
 
-func TestHandleAddData(t *testing.T){
+func TestHandleAddData(t *testing.T) {
 	created_data := &client.Data{
-		Id:            "test-id",
+		Id:        "test-id",
 		Device_id: "test-typeobject-id",
-        Content:   "content",
+		Content:   "content",
 	}
-    
+
 	user.HandleAddData(created_data)
 }

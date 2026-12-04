@@ -11,7 +11,7 @@ func (c *Client) SendPrompt(adapter string, message string, listId string) (*Pro
 	prompt := Prompt{
 		Adapter: adapter,
 		Message: message,
-		ListId: listId,
+		ListId:  listId,
 	}
 
 	err := json.NewEncoder(&buf).Encode(prompt)
@@ -58,10 +58,9 @@ func (c *Client) GetPromptHistory(startIndex, maxResults int) (*PromptHistoryRes
 	return response, nil
 }
 
-
 func (c *Client) GetPromptDetails(listId string) (*PromptDetailsResponse, error) {
 	url := fmt.Sprintf("/ai/prompt/list/%s", listId)
-	
+
 	respBody, err := c.httpRequest(url, "GET", bytes.Buffer{})
 	if err != nil {
 		return nil, err

@@ -6,9 +6,9 @@ import (
 	"testing"
 )
 
-func TestHandleAddObjectType(t *testing.T){
+func TestHandleAddObjectType(t *testing.T) {
 	mockObjectType := &client.ObjectType{
-		Id:      "1",
+		Id: "1",
 		Content: client.ObjectTypeContent{
 			Name:             "MockObjectName",
 			Public:           false,
@@ -24,28 +24,28 @@ func TestHandleAddObjectType(t *testing.T){
 func TestHandleGetObjectTypes(t *testing.T) {
 	mockObjectTypes := []client.ObjectType{
 		{
-			Id:      "1",
+			Id: "1",
 			Content: client.ObjectTypeContent{
-				Name: "MockObjectName1", 
-				Public: false, 
-				DecodingFunction: "mockDecodingFunction1", 
-				Triggers: []string{"trigger1", "trigger2"}},
+				Name:             "MockObjectName1",
+				Public:           false,
+				DecodingFunction: "mockDecodingFunction1",
+				Triggers:         []string{"trigger1", "trigger2"}},
 		},
 		{
-			Id:      "2",
+			Id: "2",
 			Content: client.ObjectTypeContent{
-				Name: "MockObjectName2", 
-				Public: false, 
-				DecodingFunction: "mockDecodingFunction2", 
-				Triggers: []string{"trigger1", "trigger2"}},
+				Name:             "MockObjectName2",
+				Public:           false,
+				DecodingFunction: "mockDecodingFunction2",
+				Triggers:         []string{"trigger1", "trigger2"}},
 		},
 		{
-			Id:      "3",
+			Id: "3",
 			Content: client.ObjectTypeContent{
-				Name: "MockObjectName3", 
-				Public: false,
-				DecodingFunction: "mockDecodingFunction3", 
-				Triggers: []string{"trigger1", "trigger2"}},
+				Name:             "MockObjectName3",
+				Public:           false,
+				DecodingFunction: "mockDecodingFunction3",
+				Triggers:         []string{"trigger1", "trigger2"}},
 		},
 	}
 
@@ -54,15 +54,15 @@ func TestHandleGetObjectTypes(t *testing.T) {
 }
 
 func TestHandleGetObjectType(t *testing.T) {
-    mockObjectType := &client.ObjectType{
-        Id: "1",
-        Content: client.ObjectTypeContent{
-            Name:       "Test Object Type",
-            Public:     true,
-            DecodingFunction: "decodeFunc_for_test",
-        },
-    }
+	mockObjectType := &client.ObjectType{
+		Id: "1",
+		Content: client.ObjectTypeContent{
+			Name:             "Test Object Type",
+			Public:           true,
+			DecodingFunction: "decodeFunc_for_test",
+		},
+	}
 
-    pretty := false
-    user.HandleGetObjectType(mockObjectType, &pretty)
+	pretty := false
+	user.HandleGetObjectType(mockObjectType, &pretty)
 }

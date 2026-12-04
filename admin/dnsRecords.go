@@ -8,12 +8,12 @@ import (
 
 func (c *Client) AdminAddDnsRecord(recordName string, dnsZone string, dnsType string, ttl int, data string) (*DnsRecord, error) {
 	buf := bytes.Buffer{}
-	dnsRecord := DnsRecordCreate {
+	dnsRecord := DnsRecordCreate{
 		RecordName: recordName,
-		DnsZone: dnsZone,
-		Type: dnsType,
-		Ttl: ttl,
-		Data: data,
+		DnsZone:    dnsZone,
+		Type:       dnsType,
+		Ttl:        ttl,
+		Data:       data,
 	}
 
 	err := json.NewEncoder(&buf).Encode(dnsRecord)
@@ -54,12 +54,12 @@ func (c *Client) GetAllDnsRecords() (*[]DnsRecord, error) {
 
 func (c *Client) DeleteDnsRecord(recordId string, recordName string, dnsZone string) error {
 	buf := bytes.Buffer{}
-	dnsRecord := DnsRecordDelete {
-		Id: recordId,
+	dnsRecord := DnsRecordDelete{
+		Id:         recordId,
 		RecordName: recordName,
-		DnsZone: dnsZone,
+		DnsZone:    dnsZone,
 	}
-	
+
 	err := json.NewEncoder(&buf).Encode(dnsRecord)
 	if nil != err {
 		return err

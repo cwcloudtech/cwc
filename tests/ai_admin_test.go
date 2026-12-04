@@ -1,4 +1,4 @@
-package test 
+package test
 
 import (
 	adminEntity "cwc/admin"
@@ -30,7 +30,7 @@ func TestHandleGetFunctionOwner(t *testing.T) {
 		Username: "unit_test_cwc_user_1",
 	}
 	pretty := true
-	admin.HandleGetFunctionOwner(&mockFunctionOwner, &pretty)	
+	admin.HandleGetFunctionOwner(&mockFunctionOwner, &pretty)
 }
 
 func TestHandleGetAllInvocations(t *testing.T) {
@@ -71,45 +71,45 @@ func TestHandleGetAllInvocations(t *testing.T) {
 }
 
 func TestGetInvocationInvoker(t *testing.T) {
-    mockinvocation := adminEntity.InvocationInvoker{
-		Id:         1,
+	mockinvocation := adminEntity.InvocationInvoker{
+		Id:       1,
 		Username: "admin",
-    }
-    pretty := true
-    admin.HandleGetInvocationInvoker(&mockinvocation, &pretty)
+	}
+	pretty := true
+	admin.HandleGetInvocationInvoker(&mockinvocation, &pretty)
 }
 
-func TestAdminHandleGetTriggers(t *testing.T){
+func TestAdminHandleGetTriggers(t *testing.T) {
 	mockTrigger := []adminEntity.Trigger{
 		{
-			Id: "1",
-			Kind: "kind-1",
-			Owner_id: 1,
+			Id:         "1",
+			Kind:       "kind-1",
+			Owner_id:   1,
 			Created_at: "22/01/2024",
 			Updated_at: "24/01/2024",
 		},
 		{
-			Id: "2",
-			Kind: "kind-2",
-			Owner_id: 2,
+			Id:         "2",
+			Kind:       "kind-2",
+			Owner_id:   2,
 			Created_at: "22/01/2024",
 			Updated_at: "24/01/2024",
 		},
 		{
-			Id: "3",
-			Kind: "kind-3",
-			Owner_id: 3,
+			Id:         "3",
+			Kind:       "kind-3",
+			Owner_id:   3,
 			Created_at: "22/01/2024",
 			Updated_at: "24/01/2024",
 		},
 	}
 	pretty := true
-	admin.HandleGetTriggers(&mockTrigger,&pretty)
+	admin.HandleGetTriggers(&mockTrigger, &pretty)
 }
 
-func TestGetTriggerOwner(t *testing.T){
+func TestGetTriggerOwner(t *testing.T) {
 	mockTriggerOwner := adminEntity.TriggerOwner{
-		Id: 1,
+		Id:       1,
 		Username: "cwc_user",
 	}
 	pretty := true

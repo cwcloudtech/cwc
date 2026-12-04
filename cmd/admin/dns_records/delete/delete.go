@@ -8,9 +8,9 @@ import (
 )
 
 var (
-	dnsRecordId string
+	dnsRecordId   string
 	dnsRecordName string
-	dnsZone string
+	dnsZone       string
 )
 
 var DeleteCmd = &cobra.Command{
