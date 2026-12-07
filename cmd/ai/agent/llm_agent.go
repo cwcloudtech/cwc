@@ -1226,6 +1226,9 @@ func (agent *LLMAgent) callCwcloud(ctx context.Context, req CwcloudRequest) (*Cw
 	if err != nil {
 		return nil, fmt.Errorf("failed to create CWCloud request: %w", err)
 	}
+	if err := applyAdditionalHeaders(httpReq); err != nil {
+		return nil, err
+	}
 
 	httpReq.Header.Set("Content-Type", "application/json")
 	httpReq.Header.Set("Accept", "application/json")
@@ -1272,6 +1275,9 @@ func (agent *LLMAgent) callGemini(ctx context.Context, req GeminiGenerateContent
 	httpReq, err := http.NewRequestWithContext(ctx, "POST", endpoint, bytes.NewReader(reqBody))
 	if err != nil {
 		return nil, fmt.Errorf("failed to create Gemini request: %w", err)
+	}
+	if err := applyAdditionalHeaders(httpReq); err != nil {
+		return nil, err
 	}
 
 	httpReq.Header.Set("Content-Type", "application/json")
@@ -1345,6 +1351,9 @@ func (agent *LLMAgent) callClaude(ctx context.Context, req ClaudeRequest) (*Clau
 	if err != nil {
 		return nil, fmt.Errorf("failed to create request: %w", err)
 	}
+	if err := applyAdditionalHeaders(httpReq); err != nil {
+		return nil, err
+	}
 
 	httpReq.Header.Set("Content-Type", "application/json")
 	httpReq.Header.Set("x-api-key", agent.apiKey)
@@ -1387,6 +1396,9 @@ func (agent *LLMAgent) callOpenAI(ctx context.Context, req OpenAIChatCompletionR
 	httpReq, err := http.NewRequestWithContext(ctx, "POST", endpoint, bytes.NewReader(reqBody))
 	if err != nil {
 		return nil, fmt.Errorf("failed to create OpenAI request: %w", err)
+	}
+	if err := applyAdditionalHeaders(httpReq); err != nil {
+		return nil, err
 	}
 
 	if agent.oidc == nil && utils.IsBlank(agent.apiKey) {
