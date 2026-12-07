@@ -1,6 +1,9 @@
 #!/bin/bash
 set -e
 
+#? GitLab API token: the token part of GIT_CWCLOUD_CREDENTIALS ({username}:{token}), optional for a snapshot
+export GITLAB_TOKEN="${GIT_CWCLOUD_CREDENTIALS#*:}"
+
 echo "Starting test release process..."
 
 #? Ensure clean state before testing

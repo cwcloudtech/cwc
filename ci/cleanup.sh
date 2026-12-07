@@ -1,6 +1,13 @@
 #!/bin/bash
 set -e
 
+#? GitLab API token: the token part of GIT_CWCLOUD_CREDENTIALS ({username}:{token})
+export GITLAB_TOKEN="${GIT_CWCLOUD_CREDENTIALS#*:}"
+if [[ -z "${GITLAB_TOKEN}" ]]; then
+  echo "❌ GIT_CWCLOUD_CREDENTIALS is not set"
+  exit 1
+fi
+
 MAX_RELEASES=5
 API_URL="${GITLAB_HOST}/api/v4/projects/${GITLAB_PROJECT}"
 
