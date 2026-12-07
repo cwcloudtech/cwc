@@ -27,6 +27,8 @@ import (
 // LiteLLMOIDCProvider is the provider that calls an AI gateway (typically LiteLLM, OpenAI or Anthropic API
 // flavour) with an OIDC access token obtained by the client credentials grant, the client being authenticated
 // by a private_key_jwt assertion (RFC 7523) signed with the key of a PKCS#12 bundle or a credentials JSON.
+// The token URL is optional: without it there is no token request, the same JWT is signed with aud = the base
+// URL and sent directly as the Bearer token.
 const LiteLLMOIDCProvider = "litellm-oidc-pkjwt"
 
 const (
@@ -62,6 +64,7 @@ type oidcAuth struct {
 	clientID   string
 	keyID      string
 	tokenURL   string
+	audience   string // base URL: aud of the JWT sent directly when there is no token URL
 	scopes     []string
 	key        *rsa.PrivateKey
 	httpClient *http.Client
@@ -99,11 +102,11 @@ func parseOIDCScopes(s string) []string {
 
 // newOIDCAuth decodes the credentials and validates the settings.
 func newOIDCAuth(s oidcSettings, httpClient *http.Client) (*oidcAuth, error) {
-	if strings.TrimSpace(s.TokenURL) == "" {
-		return nil, errors.New("litellm_oidc_pkjwt_token_url config is not set")
-	}
-	if _, err := url.ParseRequestURI(strings.TrimSpace(s.TokenURL)); err != nil {
-		return nil, fmt.Errorf("litellm_oidc_pkjwt_token_url is invalid: %w", err)
+	// The token URL is optional: empty = the signed JWT is sent directly as Bearer.
+	if tokenURL := strings.TrimSpace(s.TokenURL); tokenURL != "" {
+		if _, err := url.ParseRequestURI(tokenURL); err != nil {
+			return nil, fmt.Errorf("litellm_oidc_pkjwt_token_url is invalid: %w", err)
+		}
 	}
 	creds, err := parseOIDCCredentials(s.Credentials, s.P12Password)
 	if err != nil {
@@ -128,6 +131,7 @@ func newOIDCAuth(s oidcSettings, httpClient *http.Client) (*oidcAuth, error) {
 		clientID:   clientID,
 		keyID:      keyID,
 		tokenURL:   strings.TrimSpace(s.TokenURL),
+		audience:   strings.TrimSpace(s.BaseURL),
 		scopes:     scopes,
 		key:        creds.key,
 		httpClient: httpClient,
@@ -296,8 +300,14 @@ func decodeOIDCBase64(s string) ([]byte, error) {
 	return base64.RawStdEncoding.DecodeString(strings.TrimRight(s, "="))
 }
 
-// clientAssertion builds the RS256 private_key_jwt assertion.
+// clientAssertion builds the RS256 private_key_jwt assertion (aud = token URL).
 func (a *oidcAuth) clientAssertion() (string, error) {
+	return a.signJWT(a.tokenURL, nil)
+}
+
+// signJWT signs the RS256 JWT: iss = sub = client ID, aud = audience, iat/nbf = now, exp = now + 5 min, random
+// jti, kid header, and a scope claim only when scopes are given.
+func (a *oidcAuth) signJWT(audience string, scopes []string) (string, error) {
 	jti := make([]byte, 16)
 	if _, err := rand.Read(jti); err != nil {
 		return "", fmt.Errorf("OIDC assertion: generate jti: %w", err)
@@ -307,15 +317,19 @@ func (a *oidcAuth) clientAssertion() (string, error) {
 	if err != nil {
 		return "", err
 	}
-	claims, err := json.Marshal(map[string]any{
+	claimSet := map[string]any{
 		"iss": a.clientID,
 		"sub": a.clientID,
-		"aud": a.tokenURL,
+		"aud": audience,
 		"iat": now,
 		"nbf": now,
 		"exp": now + int64(oidcAssertionTTL/time.Second),
 		"jti": hex.EncodeToString(jti),
-	})
+	}
+	if len(scopes) > 0 {
+		claimSet["scope"] = strings.Join(scopes, " ")
+	}
+	claims, err := json.Marshal(claimSet)
 	if err != nil {
 		return "", err
 	}
@@ -344,7 +358,7 @@ func (a *oidcAuth) Token(ctx context.Context) (string, error) {
 	return token, nil
 }
 
-// Invalidate drops the cached token (after a 401 from the AI API).
+// Invalidate drops the cached token (after a 401 from the AI API): a new one is requested (or re-signed).
 func (a *oidcAuth) Invalidate() {
 	a.mu.Lock()
 	a.token, a.expiry = "", time.Time{}
@@ -352,6 +366,14 @@ func (a *oidcAuth) Invalidate() {
 }
 
 func (a *oidcAuth) fetch(ctx context.Context) (string, time.Time, error) {
+	if a.tokenURL == "" {
+		signed := a.now()
+		jwt, err := a.signJWT(a.audience, a.scopes)
+		if err != nil {
+			return "", time.Time{}, err
+		}
+		return jwt, signed.Add(oidcAssertionTTL), nil
+	}
 	assertion, err := a.clientAssertion()
 	if err != nil {
 		return "", time.Time{}, err

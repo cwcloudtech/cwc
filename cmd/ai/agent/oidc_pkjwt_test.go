@@ -257,3 +257,72 @@ func TestOIDCTokenErrorSurfacesOAuthError(t *testing.T) {
 		t.Fatalf("err = %v", err)
 	}
 }
+
+// TestOIDCDirectJWTWithoutTokenURL checks the empty token URL path: no token request, the Bearer is an RS256 JWT
+// signed with aud = the base URL (and the scope claim), cached, and re-signed once on a 401.
+func TestOIDCDirectJWTWithoutTokenURL(t *testing.T) {
+	key, p12 := testP12(t, "pw")
+	var bearers []string
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path != "/v1/chat/completions" {
+			t.Errorf("unexpected request %s", r.URL.Path)
+			w.WriteHeader(http.StatusNotFound)
+			return
+		}
+		bearers = append(bearers, strings.TrimPrefix(r.Header.Get("Authorization"), "Bearer "))
+		if len(bearers) == 1 {
+			w.WriteHeader(http.StatusUnauthorized)
+			return
+		}
+		_, _ = w.Write([]byte(`{"choices":[{"message":{"role":"assistant","content":"ok"}}]}`))
+	}))
+	defer srv.Close()
+
+	auth, err := newOIDCAuth(oidcSettings{
+		BaseURL: srv.URL, Credentials: base64.StdEncoding.EncodeToString(p12),
+		ClientID: "client", KeyID: "kid-1", P12Password: "pw", Scopes: "openid, llm",
+	}, srv.Client())
+	if err != nil {
+		t.Fatal(err)
+	}
+	agent := &LLMAgent{modelName: "m", provider: LiteLLMOIDCProvider, standard: "openai", httpClient: srv.Client(),
+		providerBaseUrl: oidcV1Root(srv.URL), oidc: auth}
+	for i := 0; i < 2; i++ {
+		if _, err := agent.callOpenAI(context.Background(), OpenAIChatCompletionRequest{Model: "m"}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if len(bearers) != 3 || bearers[0] == bearers[1] || bearers[1] != bearers[2] {
+		t.Fatalf("bearers not re-signed after 401 / not cached (%d requests)", len(bearers))
+	}
+
+	parts := strings.Split(bearers[1], ".")
+	if len(parts) != 3 {
+		t.Fatalf("jwt parts: %d", len(parts))
+	}
+	var header map[string]string
+	var claims map[string]any
+	h, _ := base64.RawURLEncoding.DecodeString(parts[0])
+	c, _ := base64.RawURLEncoding.DecodeString(parts[1])
+	_ = json.Unmarshal(h, &header)
+	_ = json.Unmarshal(c, &claims)
+	if header["alg"] != "RS256" || header["kid"] != "kid-1" {
+		t.Fatalf("header: %v", header)
+	}
+	if claims["iss"] != "client" || claims["sub"] != "client" || claims["aud"] != srv.URL || claims["scope"] != "openid llm" ||
+		claims["exp"].(float64)-claims["iat"].(float64) != 300 || claims["nbf"] != claims["iat"] {
+		t.Fatalf("claims: %v", claims)
+	}
+	sig, _ := base64.RawURLEncoding.DecodeString(parts[2])
+	digest := sha256.Sum256([]byte(parts[0] + "." + parts[1]))
+	if err := rsa.VerifyPKCS1v15(&key.PublicKey, crypto.SHA256, digest[:], sig); err != nil {
+		t.Fatalf("signature: %v", err)
+	}
+
+	// cached until 60 s before exp, re-signed then.
+	auth.now = func() time.Time { return time.Now().Add(4*time.Minute + 30*time.Second) }
+	again, err := auth.Token(context.Background())
+	if err != nil || again == bearers[2] {
+		t.Fatalf("JWT not re-signed near its expiry (err %v)", err)
+	}
+}
