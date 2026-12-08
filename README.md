@@ -15,9 +15,29 @@ You'll find everything you need in [our documentation](https://www.cwcloud.tech/
 
 Go check [this documentation](https://www.cwcloud.tech/docs/tutorials/cli/install) for installation instructions.
 
+## AI provider: LiteLLM
+
+The `litellm` provider (`--provider litellm`, or `default_ai_provider`) calls a LiteLLM gateway, or any proxy speaking the OpenAI or the Anthropic API, without OIDC (see `litellm-oidc-pkjwt` below for a gateway behind an OIDC authorization server):
+
+| Config key | Environment variable | Meaning |
+| --- | --- | --- |
+| `litellm_standard` | `CWC_LITELLM_STANDARD` | `openai` (default) or `anthropic`; anything else is refused |
+| `litellm_base_url` | `CWC_LITELLM_BASE_URL` | the gateway root, e.g. `https://litellm.example.com` (required); `/v1` is added once, then `/chat/completions` (openai) or `/messages` (anthropic, with `anthropic-version`) |
+| `litellm_api_key` | `CWC_LITELLM_API_KEY` | optional: sent as `Authorization: Bearer <key>` for both standards; when empty no `Authorization` header is sent. Never printed (`configure get`/`set` show `*******`) |
+| `litellm_model` | `CWC_LITELLM_MODEL` | the model, required unless given with `--model` / `default_ai_model` |
+
+```shell
+export CWC_LITELLM_BASE_URL=https://litellm.example.com
+export CWC_LITELLM_API_KEY=sk-...
+export CWC_LITELLM_MODEL=gpt-4o-mini
+cwc ai agent --provider litellm -p "..."
+```
+
+Any other authentication the gateway needs (`x-litellm-api-key`, a tenant header...) goes into `AI_PROVIDER_ADDITIONAL_HEADERS` (below).
+
 ## AI provider: extra headers and LiteLLM + OIDC + PKJWT
 
-Optional extra HTTP headers for every request to every AI provider (OpenAI, Anthropic, Gemini, Mistral, DeepSeek, OpenRouter, CWCloud, LiteLLM + OIDC + PKJWT), e.g. for a gateway or proxy in front of the model. They are not sent to the OIDC token endpoint:
+Optional extra HTTP headers for every request to every AI provider (OpenAI, Anthropic, Gemini, Mistral, DeepSeek, OpenRouter, CWCloud, LiteLLM, LiteLLM + OIDC + PKJWT), e.g. for a gateway or proxy in front of the model. They are not sent to the OIDC token endpoint:
 
 ```shell
 export AI_PROVIDER_ADDITIONAL_HEADERS='{"X-Gateway-Key":"abc","X-Tenant":"comwork"}'

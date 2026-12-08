@@ -23,6 +23,10 @@ var availableConfigKeys = []string{
 	"endpoint",
 	"format",
 	"kube_config_path",
+	"litellm_api_key",
+	"litellm_base_url",
+	"litellm_model",
+	"litellm_standard",
 	"litellm_oidc_pkjwt_base_url",
 	"litellm_oidc_pkjwt_client_id",
 	"litellm_oidc_pkjwt_credentials_b64",
@@ -45,7 +49,7 @@ var availableConfigKeys = []string{
 
 func HandlerGetConfigKey(key string) {
 	value := config.GetConfigValue(key, "")
-	fmt.Printf("%v = %v\n", key, value)
+	fmt.Printf("%v = %v\n", key, config.DisplayConfigValue(key, value))
 }
 
 func HandleSwitchConfigFile(configFileName *string) {

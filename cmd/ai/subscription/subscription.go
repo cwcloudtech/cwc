@@ -39,7 +39,7 @@ func NewAdminCmd() *cobra.Command {
 		Use:   "subscription",
 		Short: "Manage the AI subscriptions",
 		Long: `Manage the AI subscriptions: the models CWAI answers with (OpenAI, Anthropic, Gemini, Mistral,
-an OpenAI-compatible endpoint, LiteLLM + OIDC + PKJWT...). The first one is the default.`,
+an OpenAI-compatible endpoint, LiteLLM, LiteLLM + OIDC + PKJWT...). The first one is the default.`,
 		Run: func(cmd *cobra.Command, args []string) { cmd.Help() },
 	}
 	cmd.DisableFlagsInUseLine = true
@@ -112,8 +112,8 @@ func (f *fields) flags(cmd *cobra.Command) {
 	cmd.Flags().StringVar(&f.baseUrl, "base-url", "", "The API base URL (optional: the provider's)")
 	cmd.Flags().StringVarP(&f.model, "model", "m", "", "The model (optional: the provider's)")
 	cmd.Flags().IntVar(&f.maxTokens, "max-tokens", 0, "Max output tokens (optional)")
-	cmd.Flags().StringVar(&f.token, "token", "", "The API key (write-only; kept on update when not given)")
-	cmd.Flags().StringVar(&f.standard, "standard", "", "litellm-oidc-pkjwt: the API standard, openai or anthropic")
+	cmd.Flags().StringVar(&f.token, "token", "", "The API key (write-only; kept on update when not given; optional for litellm)")
+	cmd.Flags().StringVar(&f.standard, "standard", "", "litellm, litellm-oidc-pkjwt: the API standard, openai or anthropic")
 	cmd.Flags().StringVar(&f.tokenUrl, "token-url", "", "litellm-oidc-pkjwt: the OIDC token endpoint")
 	cmd.Flags().StringVar(&f.credentials, "credentials", "", "litellm-oidc-pkjwt: the credentials, base64 PKCS#12 bundle or JSON (write-only)")
 	cmd.Flags().StringVar(&f.credentialsFile, "credentials-file", "", "litellm-oidc-pkjwt: read the credentials from a .p12 or JSON file")

@@ -30,6 +30,8 @@ type LLMAgent struct {
 	standard string
 	oidc     *oidcAuth
 	oidcErr  error
+	// litellm: configuration error (standard, base URL, model), reported at the first call
+	litellmErr error
 }
 
 // NewLLMAgent creates a new LLM agent connected to an MCP server
@@ -42,6 +44,7 @@ func NewLLMAgent(serverURL string, modelName string, provider string) *LLMAgent 
 	standard := ""
 	var oidc *oidcAuth
 	var oidcErr error
+	var litellmErr error
 	httpClient := &http.Client{}
 
 	switch providerName {
@@ -72,6 +75,15 @@ func NewLLMAgent(serverURL string, modelName string, provider string) *LLMAgent 
 		apiKey = config.GetCwcloudAPIKey()
 		defaultModel = "claude-sonnet"
 		providerName = "cwcloud"
+	case litellmProvider:
+		// model from --model (default_ai_model), else litellm_model; no default
+		if utils.IsBlank(modelName) {
+			modelName = strings.TrimSpace(config.GetLiteLLMModel())
+		}
+		standard, _ = parseLitellmStandard(config.GetLiteLLMStandard())
+		litellmErr = litellmSettingsError(config.GetLiteLLMStandard(), config.GetLiteLLMBaseURL(), modelName)
+		baseURL = litellmV1BaseURL(config.GetLiteLLMBaseURL())
+		apiKey = config.GetLiteLLMAPIKey()
 	case LiteLLMOIDCProvider:
 		standard, oidcErr = normalizeOIDCStandard(config.GetLiteLLMOIDCStandard())
 		if utils.IsBlank(config.GetLiteLLMOIDCBaseURL()) && oidcErr == nil {
@@ -115,6 +127,7 @@ func NewLLMAgent(serverURL string, modelName string, provider string) *LLMAgent 
 		standard:        standard,
 		oidc:            oidc,
 		oidcErr:         oidcErr,
+		litellmErr:      litellmErr,
 	}
 }
 
@@ -345,7 +358,11 @@ func (agent *LLMAgent) ProcessConversationWithUsage(messages []AgentConversation
 		return nil, fmt.Errorf("%s: %w", agent.provider, agent.oidcErr)
 	}
 
-	if agent.oidc == nil && utils.IsBlank(agent.apiKey) {
+	if agent.provider == litellmProvider {
+		if agent.litellmErr != nil {
+			return nil, fmt.Errorf("%s: %w", agent.provider, agent.litellmErr)
+		}
+	} else if agent.oidc == nil && utils.IsBlank(agent.apiKey) {
 		return nil, fmt.Errorf("LLM credentials are required for provider %s", agent.provider)
 	}
 
@@ -488,7 +505,7 @@ func (agent *LLMAgent) ProcessConversationWithUsage(messages []AgentConversation
 		result, err = agent.runCwcloud(ctx, effectiveMessages, maxTokens, cwcloudTools)
 	case "mistral":
 		result, err = agent.runOpenAI(ctx, effectiveMessages, maxTokens, openAITools)
-	case LiteLLMOIDCProvider:
+	case litellmProvider, LiteLLMOIDCProvider:
 		if agent.standard == "anthropic" {
 			result, err = agent.runAnthropic(ctx, effectiveMessages, maxTokens, claudeTools)
 		} else {
@@ -1338,7 +1355,7 @@ func (agent *LLMAgent) initializeMCPClient(ctx context.Context) (string, error) 
 
 // callClaude calls the Claude API
 func (agent *LLMAgent) callClaude(ctx context.Context, req ClaudeRequest) (*ClaudeResponse, error) {
-	if agent.oidc == nil && utils.IsBlank(agent.apiKey) {
+	if agent.oidc == nil && agent.provider != litellmProvider && utils.IsBlank(agent.apiKey) {
 		return nil, fmt.Errorf("anthropic_api_key config is not set")
 	}
 
@@ -1356,7 +1373,7 @@ func (agent *LLMAgent) callClaude(ctx context.Context, req ClaudeRequest) (*Clau
 	}
 
 	httpReq.Header.Set("Content-Type", "application/json")
-	httpReq.Header.Set("x-api-key", agent.apiKey)
+	agent.setAPIKeyHeaders(httpReq, "x-api-key", agent.apiKey)
 	httpReq.Header.Set("anthropic-version", "2023-06-01")
 
 	httpResp, err := agent.doLLM(httpReq, reqBody)
@@ -1401,12 +1418,12 @@ func (agent *LLMAgent) callOpenAI(ctx context.Context, req OpenAIChatCompletionR
 		return nil, err
 	}
 
-	if agent.oidc == nil && utils.IsBlank(agent.apiKey) {
+	if agent.oidc == nil && agent.provider != litellmProvider && utils.IsBlank(agent.apiKey) {
 		return nil, fmt.Errorf("api key config is not set")
 	}
 
 	httpReq.Header.Set("Content-Type", "application/json")
-	httpReq.Header.Set("Authorization", "Bearer "+agent.apiKey)
+	agent.setAPIKeyHeaders(httpReq, "Authorization", "Bearer "+agent.apiKey)
 
 	httpResp, err := agent.doLLM(httpReq, reqBody)
 	if err != nil {
@@ -1432,6 +1449,18 @@ func (agent *LLMAgent) callOpenAI(ctx context.Context, req OpenAIChatCompletionR
 	}
 
 	return &response, nil
+}
+
+// setAPIKeyHeaders sets the provider's API key header, except for the litellm provider whose optional key is sent
+// as Bearer for both standards (no Authorization header at all without a key).
+func (agent *LLMAgent) setAPIKeyHeaders(r *http.Request, name string, value string) {
+	if agent.provider != litellmProvider {
+		r.Header.Set(name, value)
+		return
+	}
+	for name, value := range litellmAuthHeaders(agent.apiKey) {
+		r.Header.Set(name, value)
+	}
 }
 
 // callTool calls a tool on the MCP server

@@ -124,6 +124,35 @@ func GetCwcloudAPIKey() string {
 	return GetConfigValue("cwcloud_api_key", "")
 }
 
+// litellm: a LiteLLM gateway (or any OpenAI / Anthropic compatible proxy) without
+// OIDC, the optional API key being sent as Bearer. Env vars: CWC_LITELLM_<KEY>.
+// The model comes from --model (default_ai_model), else litellm_model.
+
+func GetLiteLLMStandard() string {
+	return GetConfigValue("litellm_standard", "openai")
+}
+
+func GetLiteLLMBaseURL() string {
+	return GetConfigValue("litellm_base_url", "")
+}
+
+// GetLiteLLMAPIKey returns the optional API key (never printed).
+func GetLiteLLMAPIKey() string {
+	return GetConfigValue("litellm_api_key", "")
+}
+
+func GetLiteLLMModel() string {
+	return GetConfigValue("litellm_model", "")
+}
+
+// DisplayConfigValue returns the value to print for a config key: the litellm API key is never printed.
+func DisplayConfigValue(key string, value string) string {
+	if strings.TrimSpace(key) == "litellm_api_key" && strings.TrimSpace(value) != "" {
+		return "*******"
+	}
+	return value
+}
+
 // litellm-oidc-pkjwt: an AI gateway (e.g. LiteLLM) reached with an OIDC access
 // token (client credentials + private_key_jwt). The credentials key
 // (CWC_LITELLM_OIDC_PKJWT_CREDENTIALS_B64) holds a base64 PKCS#12 bundle or a
