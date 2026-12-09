@@ -47,6 +47,25 @@ A JSON object of string values; at most 20 headers, valid header names (RFC 7230
 
 With the `litellm-oidc-pkjwt` provider, `litellm_oidc_pkjwt_token_url` is optional: when it is empty there is no token request, the RS256 JWT signed with the credentials' private key (`aud` = `litellm_oidc_pkjwt_base_url`) is sent directly as `Authorization: Bearer`.
 
+## AI provider failures: troubleshooting details
+
+When a call to the AI provider fails (the model or the OIDC token endpoint answered an error, or a network error / timeout), the agent reports, besides its error message, the provider's HTTP code (none on a network error), the endpoint called, the step (`model` or `token`), the provider's response body (or the network error) and the request that failed as actually sent (method, full URL, every header, the JSON body with the tools and the conversation), ready to replay with `curl`.
+
+Every secret is written `*******`: `Authorization` (keeping its scheme: `Bearer *******`), `x-api-key`, `x-goog-api-key`, `X-Auth-Token`, every `AI_PROVIDER_ADDITIONAL_HEADERS` value, a key in the query string (Gemini `?key=`), secret-named JSON fields in the body and in the tools payload (`api_key`, `token`, `access_token`, `password`, `secret`, `authorization`...), the configured API key / OIDC credentials / P12 password / Bearer / signed assertion wherever they appear, and the token form's `client_assertion`.
+
+* `cwc ai agent -p ...` (and `-i`): after the error, stderr gets the HTTP code, the endpoint, the step, the response body (pretty-printed when JSON) and the `curl -X POST '<url>' -H '...' --data-raw '<body>'` command (or the token request's).
+* `cwc ai web-agent` (CWCloud external adapter protocol): a provider failure answers **HTTP 502** with the usual `status` (`ko`), `message` and `usage`, plus `upstream {http_code, endpoint, step, body}` and `request {method, url, headers, body}` — or `token_request {method, url, headers, body, form}` when the OIDC token call failed. Any other failure keeps the 500 `{"status":"error","message":...}` without details. The GitLab webhook (`/gitlab`) is unchanged: it only returns the error message, never the request.
+
+```json
+{
+  "status": "ko",
+  "message": "OpenAI API error: {\"error\":{\"message\":\"Rate limit reached\"}}",
+  "usage": {},
+  "upstream": {"http_code": 429, "endpoint": "https://api.openai.com/v1/chat/completions", "step": "model", "body": "{\"error\":{\"message\":\"Rate limit reached\"}}"},
+  "request": {"method": "POST", "url": "https://api.openai.com/v1/chat/completions", "headers": {"Authorization": "Bearer *******", "Content-Type": "application/json"}, "body": "{\"model\":\"gpt-4o-mini\",\"messages\":[...],\"tools\":[...]}"}
+}
+```
+
 ## Where you can find this repository ?
 
 * Main repo: https://gitlab.cwcloud.tech/oss/cwcloud/cwc.git

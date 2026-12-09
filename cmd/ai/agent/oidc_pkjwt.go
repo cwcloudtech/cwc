@@ -69,6 +69,7 @@ type oidcAuth struct {
 	key        *rsa.PrivateKey
 	httpClient *http.Client
 	now        func() time.Time
+	secrets    []string // credentials and P12 password, masked in the troubleshooting details
 
 	mu     sync.Mutex
 	token  string
@@ -136,6 +137,7 @@ func newOIDCAuth(s oidcSettings, httpClient *http.Client) (*oidcAuth, error) {
 		key:        creds.key,
 		httpClient: httpClient,
 		now:        time.Now,
+		secrets:    []string{s.Credentials, s.P12Password},
 	}, nil
 }
 
@@ -387,23 +389,37 @@ func (a *oidcAuth) fetch(ctx context.Context) (string, time.Time, error) {
 		form.Set("scope", strings.Join(a.scopes, " "))
 	}
 
-	req, err := http.NewRequestWithContext(ctx, http.MethodPost, a.tokenURL, strings.NewReader(form.Encode()))
+	encoded := form.Encode()
+	req, err := http.NewRequestWithContext(ctx, http.MethodPost, a.tokenURL, strings.NewReader(encoded))
 	if err != nil {
 		return "", time.Time{}, fmt.Errorf("OIDC token request: %w", err)
 	}
 	req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
 	req.Header.Set("Accept", "application/json")
 
+	// failure is the token step's troubleshooting details: the token request as sent, assertion masked.
+	failure := func(message string, code int, answer string) error {
+		secrets := collectSecrets(req.Header, append([]string{assertion}, a.secrets...)...)
+		return &ProviderError{
+			Message:      MaskBody(message, secrets),
+			HTTPCode:     code,
+			Endpoint:     maskText(maskURL(a.tokenURL), secrets),
+			Step:         StepToken,
+			Body:         MaskBody(answer, secrets),
+			TokenRequest: MaskTokenRequest(req.Method, a.tokenURL, req.Header, []byte(encoded), secrets),
+		}
+	}
+
 	sent := a.now()
 	resp, err := a.httpClient.Do(req)
 	if err != nil {
-		return "", time.Time{}, fmt.Errorf("OIDC token request: %w", err)
+		return "", time.Time{}, failure(fmt.Sprintf("OIDC token request: %v", err), 0, err.Error())
 	}
 	defer resp.Body.Close()
 
 	body, err := io.ReadAll(io.LimitReader(resp.Body, oidcMaxResponse))
 	if err != nil {
-		return "", time.Time{}, fmt.Errorf("OIDC token response: %w", err)
+		return "", time.Time{}, failure(fmt.Sprintf("OIDC token response: %v", err), resp.StatusCode, err.Error())
 	}
 	if resp.StatusCode != http.StatusOK {
 		var oauthErr struct {
@@ -411,9 +427,9 @@ func (a *oidcAuth) fetch(ctx context.Context) (string, time.Time, error) {
 			Description string `json:"error_description"`
 		}
 		if json.Unmarshal(body, &oauthErr) == nil && oauthErr.Code != "" {
-			return "", time.Time{}, fmt.Errorf("OIDC token endpoint: %d %s: %s", resp.StatusCode, oauthErr.Code, oauthErr.Description)
+			return "", time.Time{}, failure(fmt.Sprintf("OIDC token endpoint: %d %s: %s", resp.StatusCode, oauthErr.Code, oauthErr.Description), resp.StatusCode, string(body))
 		}
-		return "", time.Time{}, fmt.Errorf("OIDC token endpoint: %d: %s", resp.StatusCode, strings.TrimSpace(string(body)))
+		return "", time.Time{}, failure(fmt.Sprintf("OIDC token endpoint: %d: %s", resp.StatusCode, strings.TrimSpace(string(body))), resp.StatusCode, string(body))
 	}
 
 	var tr struct {
@@ -421,10 +437,10 @@ func (a *oidcAuth) fetch(ctx context.Context) (string, time.Time, error) {
 		ExpiresIn   int64  `json:"expires_in"`
 	}
 	if err := json.Unmarshal(body, &tr); err != nil {
-		return "", time.Time{}, fmt.Errorf("OIDC token response: %w", err)
+		return "", time.Time{}, failure(fmt.Sprintf("OIDC token response: %v", err), resp.StatusCode, string(body))
 	}
 	if tr.AccessToken == "" {
-		return "", time.Time{}, errors.New("OIDC token response has no access_token")
+		return "", time.Time{}, failure("OIDC token response has no access_token", resp.StatusCode, string(body))
 	}
 	var expiry time.Time
 	if tr.ExpiresIn > 0 {
@@ -433,16 +449,18 @@ func (a *oidcAuth) fetch(ctx context.Context) (string, time.Time, error) {
 	return tr.AccessToken, expiry, nil
 }
 
-// doLLM sends a provider request. With litellm-oidc-pkjwt it authenticates with the OIDC access token (Bearer,
-// replacing any API key header) and, on a 401, invalidates the token and retries once.
-func (agent *LLMAgent) doLLM(httpReq *http.Request, body []byte) (*http.Response, error) {
+// doLLM sends a provider request and returns the request actually sent (for the troubleshooting details). With
+// litellm-oidc-pkjwt it authenticates with the OIDC access token (Bearer, replacing any API key header) and, on a
+// 401, invalidates the token and retries once. A token failure is returned as is (a *ProviderError, step token).
+func (agent *LLMAgent) doLLM(httpReq *http.Request, body []byte) (*http.Response, *http.Request, error) {
 	if agent.oidc == nil {
-		return agent.httpClient.Do(httpReq)
+		resp, err := agent.httpClient.Do(httpReq)
+		return resp, httpReq, err
 	}
 	for attempt := 0; ; attempt++ {
 		token, err := agent.oidc.Token(httpReq.Context())
 		if err != nil {
-			return nil, err
+			return nil, nil, err
 		}
 		req := httpReq.Clone(httpReq.Context())
 		req.Body = io.NopCloser(bytes.NewReader(body))
@@ -451,7 +469,7 @@ func (agent *LLMAgent) doLLM(httpReq *http.Request, body []byte) (*http.Response
 		req.Header.Set("Authorization", "Bearer "+token)
 		resp, err := agent.httpClient.Do(req)
 		if err != nil || resp.StatusCode != http.StatusUnauthorized || attempt > 0 {
-			return resp, err
+			return resp, req, err
 		}
 		_ = resp.Body.Close()
 		agent.oidc.Invalidate()

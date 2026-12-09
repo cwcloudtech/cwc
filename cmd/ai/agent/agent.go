@@ -4,7 +4,9 @@ import (
 	"bufio"
 	"cwc/config"
 	"cwc/utils"
+	"errors"
 	"fmt"
+	"io"
 	"os"
 	"strings"
 
@@ -36,7 +38,15 @@ var AgentCmd = &cobra.Command{
 
 		result, err := agent.ProcessPrompt(promptText)
 		if err != nil {
-			return fmt.Errorf("failed to process prompt: %w", err)
+			err = fmt.Errorf("failed to process prompt: %w", err)
+			var providerErr *ProviderError
+			if errors.As(err, &providerErr) {
+				// The error first, then the troubleshooting details (stderr), then exit 1.
+				cmd.SilenceErrors, cmd.SilenceUsage = true, true
+				fmt.Fprintf(os.Stderr, "Error: %v\n", err)
+				printProviderErrorDetails(os.Stderr, err)
+			}
+			return err
 		}
 
 		fmt.Println(result)
@@ -62,6 +72,7 @@ func runInteractiveMode(agent *LLMAgent, initialPrompt string) error {
 		result, err := agent.ProcessPrompt(prompt)
 		if err != nil {
 			fmt.Printf("Error: %v\n", err)
+			printProviderErrorDetails(os.Stderr, err)
 			return
 		}
 		fmt.Println(result)
@@ -91,5 +102,14 @@ func runInteractiveMode(agent *LLMAgent, initialPrompt string) error {
 		}
 
 		processPrompt(input)
+	}
+}
+
+// printProviderErrorDetails prints the troubleshooting details of a provider failure (HTTP code, endpoint, step,
+// response body, masked curl) to w; nothing for another failure.
+func printProviderErrorDetails(w io.Writer, err error) {
+	var providerErr *ProviderError
+	if errors.As(err, &providerErr) {
+		fmt.Fprint(w, FormatProviderErrorDetails(providerErr))
 	}
 }
