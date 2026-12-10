@@ -5,6 +5,7 @@ stages:
   - pre-release-cleanup
   - test-release
   - release
+  - upgrade
   - post-release-cleanup
   - cleanup 
   - notify
@@ -84,6 +85,18 @@ release:
   script:
     - chmod +x ./ci/release.sh
     - ./ci/release.sh
+  tags:
+    - imagesbuilder
+
+#? Once the release is published: set the role's version variable in
+#? comwork-infra-backbone to the tag (ci/upgrades.json; needs GIT_CWCLOUD_CREDENTIALS)
+upgrade:
+  stage: upgrade
+  only:
+    refs:
+      - tags
+  script:
+    - python3 ./ci/upgrade-version.py
   tags:
     - imagesbuilder
 
