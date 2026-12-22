@@ -47,6 +47,26 @@ A JSON object of string values; at most 20 headers, valid header names (RFC 7230
 
 With the `litellm-oidc-pkjwt` provider, `litellm_oidc_pkjwt_token_url` is optional: when it is empty there is no token request, the RS256 JWT signed with the credentials' private key (`aud` = `litellm_oidc_pkjwt_base_url`) is sent directly as `Authorization: Bearer`.
 
+## API key of the web agent and of the MCP server
+
+Since v1.21.5, an optional API key protects both the web agent and the MCP server. The same key is used on both sides, and the agent (`cwc ai agent` and `cwc ai web-agent`) always sends it to its MCP server:
+
+```shell
+export CWC_CLI_AI_API_KEY="your_key"
+# or
+cwc configure set cli_ai_api_key "your_key"
+```
+
+Clients send it in the `X-Api-Key` header (or as `Authorization: Bearer`), otherwise they get a `401`:
+
+```shell
+curl -X POST http://127.0.0.1:8081/ -H "X-Api-Key: $CWC_CLI_AI_API_KEY" -H "Content-Type: application/json" -d '{"message": "Hello"}'
+```
+
+* `/` and `/gitlab` ask for it, `/health` stays open. In GitLab, add `X-Api-Key` to the custom headers of the webhook.
+* In [aristochat](https://www.cwcloud.tech/docs/tutorials/aristochat), give it in the agent's `headers`: `{"X-Api-Key": "your_key"}`.
+* Without a key, nothing is authenticated. The key is sent with each request: put TLS in front.
+
 ## AI provider failures: troubleshooting details
 
 When a call to the AI provider fails (the model or the OIDC token endpoint answered an error, or a network error / timeout), the agent reports, besides its error message, the provider's HTTP code (none on a network error), the endpoint called, the step (`model` or `token`), the provider's response body (or the network error) and the request that failed as actually sent (method, full URL, every header, the JSON body with the tools and the conversation), ready to replay with `curl`.

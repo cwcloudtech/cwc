@@ -145,9 +145,9 @@ func GetLiteLLMModel() string {
 	return GetConfigValue("litellm_model", "")
 }
 
-// DisplayConfigValue returns the value to print for a config key: the litellm API key is never printed.
+// DisplayConfigValue returns the value to print for a config key: the litellm API key and the agent's own are never printed.
 func DisplayConfigValue(key string, value string) string {
-	if strings.TrimSpace(key) == "litellm_api_key" && strings.TrimSpace(value) != "" {
+	if key = strings.TrimSpace(key); (key == "litellm_api_key" || key == "cli_ai_api_key") && strings.TrimSpace(value) != "" {
 		return "*******"
 	}
 	return value
@@ -196,6 +196,12 @@ func GetDefaultAiProvider() string {
 
 func GetDefaultAiModel() string {
 	return GetConfigValue("default_ai_model", "")
+}
+
+// GetCliAiAPIKey is the optional API key protecting the web agent and the MCP server (X-Api-Key header); the agent sends
+// it to its MCP server too. Blank: no authentication.
+func GetCliAiAPIKey() string {
+	return GetConfigValue("cli_ai_api_key", "")
 }
 
 func GetAgentName() string {

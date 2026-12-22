@@ -14,6 +14,7 @@ import (
 )
 
 var availableConfigKeys = []string{
+	"cli_ai_api_key",
 	"anthropic_api_key",
 	"anthropic_base_url",
 	"cwc_access_key",
