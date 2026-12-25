@@ -246,6 +246,14 @@ func JsonPrettyPrint(in string) string {
 	return out.String()
 }
 
+// CheckRepositoryType refuses what isn't a type of repository.
+func CheckRepositoryType(repository_type string) error {
+	if repository_type != "git" && repository_type != "scion" {
+		return fmt.Errorf("the repository type must be git or scion, not %q", repository_type)
+	}
+	return nil
+}
+
 func ExitIfError(err error) {
 	ExitIfErrorWithMsg("Error", err)
 }

@@ -8,7 +8,7 @@ import (
 	"net/url"
 )
 
-func (c *Client) AddProject(project_name string, host string, token string, git_username string, namespace string, project_type string) (*Project, error) {
+func (c *Client) AddProject(project_name string, host string, token string, git_username string, namespace string, project_type string, repository_type string) (*Project, error) {
 	buf := bytes.Buffer{}
 	project := AddProjectBody{
 		Name:        project_name,
@@ -17,6 +17,8 @@ func (c *Client) AddProject(project_name string, host string, token string, git_
 		GitUsername: git_username,
 		Namespace:   namespace,
 		Type:        project_type,
+		// git is the default one: it isn't sent, so that an older API works too
+		RepositoryType: utils.If(repository_type == "git", "", repository_type),
 	}
 
 	err := json.NewEncoder(&buf).Encode(project)

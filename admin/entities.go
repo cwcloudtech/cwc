@@ -155,13 +155,14 @@ type Project struct {
 }
 
 type AddProjectBody struct {
-	Name        string `json:"name"`
-	Host        string `json:"host"`
-	Token       string `json:"token"`
-	Email       string `json:"email"`
-	Namespace   string `json:"namespace"`
-	GitUsername string `json:"git_username"`
-	Type        string `json:"type"`
+	Name           string `json:"name"`
+	Host           string `json:"host"`
+	Token          string `json:"token"`
+	Email          string `json:"email"`
+	Namespace      string `json:"namespace"`
+	GitUsername    string `json:"git_username"`
+	Type           string `json:"type,omitempty"`
+	RepositoryType string `json:"repository_type,omitempty"`
 }
 type ProviderRegion struct {
 	Name  string   `json:"name"`

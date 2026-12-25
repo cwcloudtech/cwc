@@ -10,11 +10,13 @@ import (
 	"github.com/olekukonko/tablewriter"
 )
 
-func HandleAddProject(name *string, host *string, token *string, git_username *string, namespace *string, project_type *string) {
+func HandleAddProject(name *string, host *string, token *string, git_username *string, namespace *string, project_type *string, repository_type *string) {
+	utils.ExitIfError(utils.CheckRepositoryType(*repository_type))
+
 	c, err := client.NewClient()
 	utils.ExitIfError(err)
 
-	created_project, err := c.AddProject(*name, *host, *token, *git_username, *namespace, *project_type)
+	created_project, err := c.AddProject(*name, *host, *token, *git_username, *namespace, *project_type, *repository_type)
 	utils.ExitIfError(err)
 
 	if config.GetDefaultFormat() == "json" {
