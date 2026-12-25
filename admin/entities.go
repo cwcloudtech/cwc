@@ -1,6 +1,9 @@
 package admin
 
-import "net/http"
+import (
+	"cwc/utils"
+	"net/http"
+)
 
 type UpdateInstanceRequest struct {
 	Status string `json:"status"`
@@ -155,14 +158,15 @@ type Project struct {
 }
 
 type AddProjectBody struct {
-	Name           string `json:"name"`
-	Host           string `json:"host"`
-	Token          string `json:"token"`
-	Email          string `json:"email"`
-	Namespace      string `json:"namespace"`
-	GitUsername    string `json:"git_username"`
-	Type           string `json:"type,omitempty"`
-	RepositoryType string `json:"repository_type,omitempty"`
+	Name           string              `json:"name"`
+	Host           string              `json:"host"`
+	Token          string              `json:"token"`
+	Email          string              `json:"email"`
+	Namespace      string              `json:"namespace"`
+	GitUsername    string              `json:"git_username"`
+	Type           string              `json:"type,omitempty"`
+	RepositoryType string              `json:"repository_type,omitempty"`
+	ScionStorage   *utils.ScionStorage `json:"scion_storage,omitempty"`
 }
 type ProviderRegion struct {
 	Name  string   `json:"name"`

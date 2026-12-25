@@ -8,7 +8,7 @@ import (
 	"net/url"
 )
 
-func (c *Client) AdminAddProject(user_email string, project_name string, host string, token string, git_username string, namespace string, project_type string, repository_type string) (*Project, error) {
+func (c *Client) AdminAddProject(user_email string, project_name string, host string, token string, git_username string, namespace string, project_type string, repository_type string, storage *utils.ScionStorage) (*Project, error) {
 	buf := bytes.Buffer{}
 	project := AddProjectBody{
 		Name:        project_name,
@@ -20,6 +20,7 @@ func (c *Client) AdminAddProject(user_email string, project_name string, host st
 		Type:        project_type,
 		// git is the default one: it isn't sent, so that an older API works too
 		RepositoryType: utils.If(repository_type == "git", "", repository_type),
+		ScionStorage:   storage,
 	}
 
 	err := json.NewEncoder(&buf).Encode(project)
