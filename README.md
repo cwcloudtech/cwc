@@ -88,7 +88,7 @@ Every secret is written `*******`: `Authorization` (keeping its scheme: `Bearer 
 
 ## Where you can find this repository ?
 
-* Main repo: https://gitlab.cwcloud.tech/oss/cwcloud/cwc.git
+* Main repo: https://gitness.cwcloud.tech/oss/cwcloud/cwc.git
 * Github mirror: https://github.com/comworkio/cwc.git
 * Gitlab mirror: https://gitlab.com/ineumann/cwc.git
 
