@@ -5,7 +5,6 @@ stages:
   - pre-release-cleanup
   - test-release
   - release
-  - upgrade
   - post-release-cleanup
   - cleanup 
   - notify
@@ -72,6 +71,8 @@ test-release:
   tags:
     - imagesbuilder
 
+#? Once the pipeline of the tag is all green, the GitOps bump rule of the project on Gitness
+#? upgrades the agent in infra-backbone
 release:
   stage: release
   image: docker:stable
@@ -85,18 +86,6 @@ release:
   script:
     - chmod +x ./ci/release.sh
     - ./ci/release.sh
-  tags:
-    - imagesbuilder
-
-#? Once the release is published: set the role's version variable in
-#? comwork-infra-backbone to the tag (ci/upgrades.json; needs GIT_CWCLOUD_CREDENTIALS)
-upgrade:
-  stage: upgrade
-  only:
-    refs:
-      - tags
-  script:
-    - python3 ./ci/upgrade-version.py
   tags:
     - imagesbuilder
 
