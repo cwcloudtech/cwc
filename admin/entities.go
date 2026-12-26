@@ -416,13 +416,16 @@ type Cluster struct {
 	Created_at       string `json:"created_at"`
 }
 
+// DnsRecord is a record as its provider gives it. Ttl isn't always a number (an alias has
+// none), and Data is a list for the providers which put all the values of a name in a
+// single record: AWS, GCP and Azure.
 type DnsRecord struct {
-	Id     string `json:"id"`
-	Zone   string `json:"zone"`
-	Record string `json:"record"`
-	Ttl    int    `json:"ttl"`
-	Type   string `json:"type"`
-	Data   string `json:"data"`
+	Id     string      `json:"id"`
+	Zone   string      `json:"zone"`
+	Record string      `json:"record"`
+	Ttl    interface{} `json:"ttl"`
+	Type   string      `json:"type"`
+	Data   interface{} `json:"data"`
 }
 
 type DnsRecordCreate struct {
