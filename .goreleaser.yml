@@ -1,7 +1,13 @@
 version: 2
 
+before:
+  hooks:
+    #? the web cli needs the JavaScript runtime of the very Go which compiles it
+    - sh -c 'cp "$(go env GOROOT)/lib/wasm/wasm_exec.js" wasm_exec.js'
+
 builds:
-  - binary: cwc
+  - id: cwc
+    binary: cwc
     goos:
       - darwin
       - linux
@@ -13,12 +19,27 @@ builds:
       - CGO_ENABLED=0
     ldflags:
       - -X main.Version={{.Version}}
+  #? cwc in the browser: the web cli of the console of CWCloud
+  - id: web
+    binary: cwc
+    goos:
+      - js
+    goarch:
+      - wasm
+    flags:
+      - -trimpath
+    ldflags:
+      - -s -w -X main.Version={{.Version}}
 
 universal_binaries:
-  - replace: true
+  - id: cwc
+    replace: true
 
 archives:
-  - format: tar.gz
+  - id: cwc
+    ids:
+      - cwc
+    format: tar.gz
     name_template: "{{ .ProjectName }}_{{ .Version }}_{{ .Os }}_{{ .Arch }}"
     format_overrides:
       - goos: windows
@@ -26,6 +47,13 @@ archives:
     files:
       - install.sh
       - README.md
+  - id: web
+    ids:
+      - web
+    format: tar.gz
+    name_template: "{{ .ProjectName }}_{{ .Version }}_{{ .Os }}_{{ .Arch }}"
+    files:
+      - wasm_exec.js
 
 release:
   prerelease: auto
@@ -38,7 +66,9 @@ checksum:
   name_template: 'checksums.txt'
 
 dockers:
-  - image_templates: 
+  - ids:
+      - cwc
+    image_templates: 
       - "rg.fr-par.scw.cloud/cwcloud-ce-u7u1q0/cwc:{{ .Version }}"
     dockerfile: Dockerfile
     build_flag_templates:
@@ -59,6 +89,8 @@ gitlab_urls:
 
 brews:
   - name: cwc
+    ids:
+      - cwc
     homepage: https://gitlab.cwcloud.tech/oss/cwcloud/cwc
     repository:
       owner: oss

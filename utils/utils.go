@@ -275,15 +275,6 @@ func ExitIfNeeded(msg string, exit bool) {
 	}
 }
 
-func GetSystemEditor() string {
-	editorCommand := os.Getenv("EDITOR")
-	if IsBlank(editorCommand) {
-		editorCommand = "vi"
-	}
-
-	return editorCommand
-}
-
 func ShortName(name string, hash string) string {
 	if IsBlank(name) {
 		return ""

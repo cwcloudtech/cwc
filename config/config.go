@@ -147,7 +147,7 @@ func GetLiteLLMModel() string {
 
 // DisplayConfigValue returns the value to print for a config key: the litellm API key and the agent's own are never printed.
 func DisplayConfigValue(key string, value string) string {
-	if key = strings.TrimSpace(key); (key == "litellm_api_key" || key == "cli_ai_api_key") && strings.TrimSpace(value) != "" {
+	if key = strings.TrimSpace(key); (key == "litellm_api_key" || key == "cli_ai_api_key" || maskCredentials && key == "cwc_secret_key") && strings.TrimSpace(value) != "" {
 		return "*******"
 	}
 	return value

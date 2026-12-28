@@ -3,7 +3,6 @@ package cmd
 import (
 	"cwc/cmd/admin"
 	"cwc/cmd/ai"
-	"cwc/cmd/bootstrap"
 	"cwc/cmd/bucket"
 	"cwc/cmd/configure"
 	"cwc/cmd/contactform"
@@ -14,7 +13,6 @@ import (
 	"cwc/cmd/instance"
 	"cwc/cmd/iot"
 	"cwc/cmd/kubernetes"
-	"cwc/cmd/login"
 	"cwc/cmd/metrics"
 	"cwc/cmd/monitor"
 	"cwc/cmd/project"
@@ -71,7 +69,6 @@ func init() {
 	rootCmd.AddCommand(registry.RegistryCmd)
 	rootCmd.AddCommand(email.EmailCmd)
 	rootCmd.AddCommand(ai.AiCmd)
-	rootCmd.AddCommand(login.LoginCmd)
 	rootCmd.AddCommand(provider.ProviderCmd)
 	rootCmd.AddCommand(environment.EnvironmentCmd)
 	rootCmd.AddCommand(region.RegionCmd)
@@ -80,7 +77,6 @@ func init() {
 	rootCmd.AddCommand(faas.FaasCmd)
 	rootCmd.AddCommand(iot.IotCmd)
 	rootCmd.AddCommand(kubernetes.KubernetesCmd)
-	rootCmd.AddCommand(bootstrap.BootstrapCmd)
 	rootCmd.AddCommand(monitor.MonitorCmd)
 	rootCmd.AddCommand(metrics.MetricsCmd)
 	rootCmd.AddCommand(contactform.ContactFormCmd)

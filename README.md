@@ -86,6 +86,16 @@ Every secret is written `*******`: `Authorization` (keeping its scheme: `Bearer 
 }
 ```
 
+## In the browser
+
+Each release has a `cwc_<version>_js_wasm.tar.gz` archive (`cwc.wasm` and the `wasm_exec.js` of the same version of Go), used by the web cli of the CWCloud console. To build it yourself:
+
+```shell
+GOOS=js GOARCH=wasm go build -trimpath -ldflags "-s -w" -o cwc.wasm .
+```
+
+The commands which need a computer (`login`, `bootstrap`, `ai agent`, `ai mcp`, `ai web-agent`) only explain why they aren't available there: put such code in the files built with `!js`.
+
 ## Where you can find this repository ?
 
 * Main repo: https://gitness.cwcloud.tech/oss/cwcloud/cwc.git
