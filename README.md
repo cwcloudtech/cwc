@@ -99,8 +99,7 @@ The commands which need a computer (`login`, `bootstrap`, `ai agent`, `ai mcp`, 
 ## Where you can find this repository ?
 
 * Main repo: https://gitness.cwcloud.tech/oss/cwcloud/cwc.git
-* Github mirror: https://github.com/comworkio/cwc.git
-* Gitlab mirror: https://gitlab.com/ineumann/cwc.git
+* Github mirror: https://github.com/cwcloudtech/cwc.git
 
 ## Contributions
 

@@ -1,7 +1,6 @@
 stages:
   - test
   - lint
-  - publish
   - pre-release-cleanup
   - test-release
   - release
@@ -30,15 +29,6 @@ lint:
     - ./ci/lint.sh
   tags:
     - imagesbuilder
-
-mirror:
-  stage: publish
-  script:
-    - setsid ./ci/mirror.sh
-  rules:
-    - if: $CI_COMMIT_BRANCH =~ /^(main.*)$/
-  tags:
-    - mirror
 
 pre-release-cleanup:
   stage: pre-release-cleanup
