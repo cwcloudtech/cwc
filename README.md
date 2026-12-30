@@ -17,7 +17,7 @@ Go check [this documentation](https://www.cwcloud.tech/docs/tutorials/cli/instal
 
 ## Interface in the terminal
 
-`cwc tui` goes through the projects, their instances and the monitors as in k9s (`?` gives the keys). With the credentials of an administrator, it uses the admin endpoints. The `tui` package is the same one as in the CLI of Gitness: change both. A new command is in it at once, and it's asked twice unless its last word is in `reads` (`tui/command.go`). go-tui doesn't compile for the browser, so only import it from files built with `!js`.
+`cwc tui` goes through the projects, their instances and the monitors as in k9s (`?` gives the keys). With the credentials of an administrator, it uses the admin endpoints. The `tui` package is the same one as in the CLI of Gitness: change both. A new command is in it at once, and it's asked twice unless its last word is in `reads` (`tui/command.go`). It also works [in the browser](#in-the-browser).
 
 ## AI provider: LiteLLM
 
@@ -95,10 +95,13 @@ Every secret is written `*******`: `Authorization` (keeping its scheme: `Bearer 
 Each release has a `cwc_<version>_js_wasm.tar.gz` archive (`cwc.wasm` and the `wasm_exec.js` of the same version of Go), used by the web cli of the CWCloud console. To build it yourself:
 
 ```shell
-GOOS=js GOARCH=wasm go build -trimpath -ldflags "-s -w" -o cwc.wasm .
+./web-mod.sh
+GOOS=js GOARCH=wasm go build -modfile=.web/go.mod -trimpath -ldflags "-s -w" -o cwc.wasm .
 ```
 
-The commands which need a computer (`login`, `bootstrap`, `tui`, `ai agent`, `ai mcp`, `ai web-agent`) only explain why they aren't available there: put such code in the files built with `!js`.
+The commands which need a computer (`login`, `bootstrap`, `ai agent`, `ai mcp`, `ai web-agent`) only explain why they aren't available there: put such code in the files built with `!js`.
+
+`cwc tui` works there. go-tui, its library, doesn't compile for the browser: `web-mod.sh` makes a copy of it with `_go-tui/browser.go`. `tui/browser.go` says what the page gives to the interface, and `tui/machine.go` is for a real terminal.
 
 ## Where you can find this repository ?
 

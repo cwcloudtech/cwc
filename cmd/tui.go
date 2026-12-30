@@ -1,5 +1,3 @@
-//go:build !js
-
 package cmd
 
 import (
@@ -13,7 +11,6 @@ import (
 	"io"
 	"net/http"
 	"net/url"
-	"os"
 	"slices"
 	"strconv"
 	"strings"
@@ -39,6 +36,8 @@ With the key of an administrator, it shows what all the users have, and the user
 		return tui.Run(cfg)
 	},
 }
+
+func init() { rootCmd.AddCommand(tuiCmd) }
 
 type object = map[string]any
 
@@ -117,7 +116,7 @@ func tuiConfig() (tui.Config, error) {
 	if err != nil {
 		return tui.Config{}, fmt.Errorf("%s: %w", config.GetDefaultEndpoint(), err)
 	}
-	program, err := os.Executable()
+	program, err := executable()
 	if err != nil {
 		return tui.Config{}, err
 	}
@@ -125,7 +124,7 @@ func tuiConfig() (tui.Config, error) {
 	w := where{admin, provider, region}
 	skip := func(name string) bool {
 		top, _, _ := strings.Cut(name, " ")
-		return top == "tui" || name == "ai mcp" || name == "ai web-agent" || top == "admin" && !admin
+		return top == "tui" || name == "ai mcp" || name == "ai web-agent" || top == "admin" && !admin || slices.Contains(absent, name)
 	}
 	terminal := func(name string) bool { // they ask questions
 		top, _, _ := strings.Cut(strings.TrimPrefix(name, "admin "), " ")

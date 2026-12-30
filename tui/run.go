@@ -5,23 +5,19 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"os"
-	"os/exec"
-	"path"
-	"path/filepath"
-	"runtime"
 	"strings"
 	"time"
 
 	gotui "github.com/grindlemire/go-tui"
-	"golang.org/x/term"
 )
 
 const maxOutput = 8 << 20 // of a command
 
+// What depends on where it runs is in machine.go and in browser.go: the terminal, the editor, and the commands.
+
 // Run shows the interface until the user leaves it.
 func Run(cfg Config) error {
-	if !term.IsTerminal(int(os.Stdin.Fd())) || !term.IsTerminal(int(os.Stdout.Fd())) { // #nosec G115 -- file descriptors
+	if !hasTerminal() {
 		return errors.New("the interface needs a terminal")
 	}
 	done := make(chan func(), 64)
@@ -45,7 +41,7 @@ func Run(cfg Config) error {
 
 // show runs the interface until it closes, or until something else needs the terminal.
 func show(m *model, done <-chan func()) error {
-	app, err := gotui.NewApp(gotui.WithRootComponent(m))
+	app, err := newApp(gotui.WithRootComponent(m))
 	if err != nil {
 		return err
 	}
@@ -73,37 +69,23 @@ func show(m *model, done <-chan func()) error {
 	return nil
 }
 
-// editor is the command of $VISUAL or $EDITOR, which may have arguments.
-func editor() []string {
-	for _, name := range []string{"VISUAL", "EDITOR"} {
-		if e := strings.Fields(os.Getenv(name)); len(e) > 0 {
-			return e
-		}
-	}
-	if runtime.GOOS == "windows" {
-		return []string{"notepad"}
-	}
-	return []string{"vi"}
-}
-
 // edit opens a text in the editor, then asks what to do with it.
 func (m *model) edit(e *Edit) {
 	m.outside = func() {
-		content, file, err := change(e)
-		dir := filepath.Dir(file)
+		content, kept, err := change(e)
 		switch {
 		case err != nil:
 			m.fail(err)
 			return
 		case bytes.Equal(content, e.Content):
-			_ = os.RemoveAll(dir)
+			kept.forget()
 			m.say("No change")
 			return
 		}
 		var ask func(fields []Field)
 		ask = func(fields []Field) {
 			m.panel = &form{title: "Save " + e.Name, fields: fields,
-				cancel: func(m *model) { m.say("Not saved. Your text is in " + file) },
+				cancel: func(m *model) { m.say("Not saved. " + kept.where()) },
 				done: func(f []Field) {
 					from := m.top()
 					m.busy++
@@ -115,10 +97,10 @@ func (m *model) edit(e *Edit) {
 								if m.panel == nil && m.top() == from {
 									ask(f)
 								}
-								m.fail(fmt.Errorf("%w. Your text is in %s", err, file))
+								m.fail(fmt.Errorf("%w. %s", err, kept.where()))
 								return
 							}
-							_ = os.RemoveAll(dir)
+							kept.forget()
 							if m.top() != from {
 								step = Step{Message: step.Message}
 							}
@@ -129,30 +111,6 @@ func (m *model) edit(e *Edit) {
 		}
 		ask(e.Fields)
 	}
-}
-
-// change writes the text in a file of its own, and reads it once the editor is closed.
-func change(e *Edit) ([]byte, string, error) {
-	dir, err := os.MkdirTemp("", "tui-")
-	if err != nil {
-		return nil, "", err
-	}
-	base := path.Base(strings.ReplaceAll(e.Name, `\`, "/")) // its extension gives the colours
-	if base == "." || base == ".." || base == "/" {
-		base = "file"
-	}
-	file := filepath.Join(dir, base)
-	if err := os.WriteFile(file, e.Content, 0o600); err != nil {
-		return nil, file, err
-	}
-	command := editor()
-	c := exec.Command(command[0], append(command[1:], file)...) // #nosec G204 G702 -- the editor of the user
-	c.Stdin, c.Stdout, c.Stderr = os.Stdin, os.Stdout, os.Stderr
-	if err := c.Run(); err != nil {
-		return nil, file, fmt.Errorf("the editor %s: %w. Set EDITOR to use another one. Your text is in %s", command[0], err, file)
-	}
-	content, err := os.ReadFile(file) // #nosec G304 -- written above
-	return content, file, err
 }
 
 // command asks the arguments of a command of the CLI, then runs it.
@@ -213,10 +171,8 @@ func (l *limited) Write(b []byte) (int, error) {
 
 // output is what a command prints. It has no terminal: it can't ask anything.
 func (m *model) output(ctx context.Context, args []string) (string, error) {
-	c := exec.CommandContext(ctx, m.cfg.Program, args...) // #nosec G204 -- this program
 	var out limited
-	c.Stdout, c.Stderr = &out, &out
-	err := c.Run()
+	err := execute(ctx, m.cfg.Program, args, &out)
 	text := out.String()
 	if err != nil && strings.TrimSpace(text) != "" {
 		return "", errors.New(strings.TrimSpace(text))
@@ -225,17 +181,4 @@ func (m *model) output(ctx context.Context, args []string) (string, error) {
 		text = "Done"
 	}
 	return text, err
-}
-
-// inTerminal runs a command as if the interface weren't there.
-func (m *model) inTerminal(line string, args []string) {
-	fmt.Println("$", clean(line))
-	c := exec.Command(m.cfg.Program, args...) // #nosec G204 -- this program
-	c.Stdin, c.Stdout, c.Stderr = os.Stdin, os.Stdout, os.Stderr
-	err := c.Run()
-	if err != nil {
-		m.fail(err)
-	}
-	fmt.Print("\nPress Enter to go back to the interface ")
-	_, _ = fmt.Scanln()
 }

@@ -1,6 +1,6 @@
 // Package tui is the terminal interface of a CLI: tables one goes through as in k9s, with the function keys of
 // Midnight Commander. It knows nothing of the CLI: Config has the views and the commands. It's the same package in
-// gitness and in cwc: change both. go-tui doesn't compile for the browser, so nothing built there may import it.
+// gitness and in cwc: change both. go-tui doesn't compile for the browser: it is built there with web-mod.sh.
 package tui
 
 import (

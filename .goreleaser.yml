@@ -4,6 +4,8 @@ before:
   hooks:
     #? the web cli needs the JavaScript runtime of the very Go which compiles it
     - sh -c 'cp "$(go env GOROOT)/lib/wasm/wasm_exec.js" wasm_exec.js'
+    #? and a copy of go-tui which compiles for the browsers
+    - ./web-mod.sh
 
 builds:
   - id: cwc
@@ -28,6 +30,7 @@ builds:
       - wasm
     flags:
       - -trimpath
+      - -modfile=.web/go.mod
     ldflags:
       - -s -w -X main.Version={{.Version}}
 
