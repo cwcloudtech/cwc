@@ -93,7 +93,7 @@ func (c *Client) AdminDeleteInstance(instanceId string) error {
 }
 
 func (c *Client) AdminRefreshInstance(instanceId string) error {
-	_, err := c.httpRequest(fmt.Sprintf("/admin/instance/%s/refresh", instanceId), "POST", bytes.Buffer{})
+	_, err := c.httpRequest(fmt.Sprintf("/admin/instance/refresh/%s", instanceId), "POST", bytes.Buffer{})
 	if nil != err {
 		return err
 	}
