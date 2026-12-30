@@ -15,6 +15,10 @@ You'll find everything you need in [our documentation](https://www.cwcloud.tech/
 
 Go check [this documentation](https://www.cwcloud.tech/docs/tutorials/cli/install) for installation instructions.
 
+## Interface in the terminal
+
+`cwc tui` goes through the projects, their instances and the monitors as in k9s (`?` gives the keys). With the credentials of an administrator, it uses the admin endpoints. The `tui` package is the same one as in the CLI of Gitness: change both. A new command is in it at once, and it's asked twice unless its last word is in `reads` (`tui/command.go`). go-tui doesn't compile for the browser, so only import it from files built with `!js`.
+
 ## AI provider: LiteLLM
 
 The `litellm` provider (`--provider litellm`, or `default_ai_provider`) calls a LiteLLM gateway, or any proxy speaking the OpenAI or the Anthropic API, without OIDC (see `litellm-oidc-pkjwt` below for a gateway behind an OIDC authorization server):
@@ -94,7 +98,7 @@ Each release has a `cwc_<version>_js_wasm.tar.gz` archive (`cwc.wasm` and the `w
 GOOS=js GOARCH=wasm go build -trimpath -ldflags "-s -w" -o cwc.wasm .
 ```
 
-The commands which need a computer (`login`, `bootstrap`, `ai agent`, `ai mcp`, `ai web-agent`) only explain why they aren't available there: put such code in the files built with `!js`.
+The commands which need a computer (`login`, `bootstrap`, `tui`, `ai agent`, `ai mcp`, `ai web-agent`) only explain why they aren't available there: put such code in the files built with `!js`.
 
 ## Where you can find this repository ?
 

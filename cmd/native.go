@@ -10,4 +10,5 @@ import (
 func init() {
 	rootCmd.AddCommand(bootstrap.BootstrapCmd)
 	rootCmd.AddCommand(login.LoginCmd)
+	rootCmd.AddCommand(tuiCmd)
 }
