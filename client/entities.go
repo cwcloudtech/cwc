@@ -86,6 +86,16 @@ type Registry struct {
 	Type      string `json:"type"`
 }
 
+// RegistryLogin is what docker login needs for a registry. ExpiresAt is empty when the
+// password is permanent.
+type RegistryLogin struct {
+	Server    string `json:"server"`
+	Username  string `json:"username"`
+	Password  string `json:"password"`
+	Image     string `json:"image"`
+	ExpiresAt string `json:"expires_at"`
+}
+
 type Email struct {
 	From      *string `json:"from,omitempty"`
 	To        string  `json:"to"`

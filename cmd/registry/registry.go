@@ -2,6 +2,7 @@ package registry
 
 import (
 	"cwc/cmd/registry/delete"
+	"cwc/cmd/registry/login"
 	"cwc/cmd/registry/ls"
 	"cwc/cmd/registry/renew"
 
@@ -23,6 +24,7 @@ and listing your available registries`,
 func init() {
 	RegistryCmd.DisableFlagsInUseLine = true
 	RegistryCmd.AddCommand(ls.LsCmd)
+	RegistryCmd.AddCommand(login.LoginCmd)
 	RegistryCmd.AddCommand(renew.RenewCmd)
 	RegistryCmd.AddCommand(delete.DeleteCmd)
 }

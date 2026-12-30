@@ -6,6 +6,8 @@ import (
 	"cwc/utils"
 	"fmt"
 	"os"
+	"os/exec"
+	"strings"
 
 	"github.com/olekukonko/tablewriter"
 )
@@ -28,6 +30,27 @@ func HandleRenewRegistry(id *string) {
 	utils.ExitIfError(err)
 
 	fmt.Printf("Registry %v successfully updated\n", *id)
+}
+
+// HandleLoginRegistry logs the docker cli in. The password goes through the standard
+// input: the arguments of a command can be read by the other users of the machine.
+func HandleLoginRegistry(id *string) {
+	c, err := client.NewClient()
+	utils.ExitIfError(err)
+
+	login, err := c.GetRegistryLogin(*id)
+	utils.ExitIfError(err)
+
+	cmd := exec.Command("docker", "login", login.Server, "--username", login.Username, "--password-stdin")
+	cmd.Stdin = strings.NewReader(login.Password)
+	cmd.Stdout = os.Stdout
+	cmd.Stderr = os.Stderr
+	utils.ExitIfError(cmd.Run())
+
+	fmt.Printf("You can push images like %s\n", login.Image)
+	if !utils.IsBlank(login.ExpiresAt) {
+		fmt.Printf("This login is valid until %s: run this command again afterwards\n", login.ExpiresAt)
+	}
 }
 
 func HandleGetRegistries(registries *[]client.Registry, pretty *bool) {
