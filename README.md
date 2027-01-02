@@ -17,7 +17,7 @@ Go check [this documentation](https://www.cwcloud.tech/docs/tutorials/cli/instal
 
 ## Interface in the terminal
 
-`cwc tui` goes through the projects, their instances and the monitors as in k9s (`?` gives the keys). With the credentials of an administrator, it uses the admin endpoints. The `tui` package is the same one as in the CLI of Gitness: change both. A new command is in it at once, and it's asked twice unless its last word is in `reads` (`tui/command.go`). It also works [in the browser](#in-the-browser).
+`cwc tui` goes through the projects, their instances and the monitors as in k9s (`?` gives the keys). Enter on a bucket lists its folders and files (`s` downloads one), and on a registry its images, then their digests and tags: the API reads them with the keys of the bucket or of the registry, and needs the version 4.0.40 (EE) or 4.0.27 (CE). With the credentials of an administrator, it uses the admin endpoints. The `tui` package is the same one as in the CLI of Gitness: change both. A new command is in it at once, and it's asked twice unless its last word is in `reads` (`tui/command.go`). It also works [in the browser](#in-the-browser).
 
 ## AI provider: LiteLLM
 

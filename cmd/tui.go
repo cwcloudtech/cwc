@@ -308,13 +308,14 @@ func tuiViews(w where) []tui.View {
 				deletion("monitor", "name", func(id string) string { return w.prefix() + "/monitor/" + url.PathEscape(id) }),
 			}},
 	}
-	for _, kind := range []struct{ name, alias, many string }{{"bucket", "b", "buckets"}, {"registry", "r", "registries"}} {
-		views = append(views, tui.View{Name: kind.many, Aliases: []string{kind.name, kind.alias}, Short: "The " + kind.many,
+	for _, kind := range []struct{ name, alias, many, content string }{{"bucket", "b", "buckets", "files"}, {"registry", "r", "registries", "images"}} {
+		views = append(views, tui.View{Name: kind.many, Aliases: []string{kind.name, kind.alias}, Short: "The " + kind.many, Gives: kind.name, Open: explore(kind.name, kind.content),
 			Columns: titles(w, "ID", "Name", "Status", "Type", "Endpoint", "Region", "Created"),
 			Load:    loader(w.all(kind.name), nil, owned(w, "id", "name", "status", "type", "endpoint", "region", "created_at")...),
 			Actions: []tui.Action{runCommand(w, "e", 4, "Renew the credentials", kind.name+" renew", false),
 				deletion(kind.name, "name", func(id string) string { return w.one(kind.name, id) })}})
 	}
+	views = append(views, exploreViews(w)...)
 	views = append(views, tui.View{Name: "environments", Aliases: []string{"environment", "env"}, Short: "The environments that an instance may have",
 		Columns: []string{"ID", "Name", "Path", "Description"}, Load: loader(w.prefix()+"/environment/all", nil, "id", "name", "path", "description")})
 	if w.admin {
